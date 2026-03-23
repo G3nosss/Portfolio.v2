@@ -126,7 +126,14 @@ export default function Projects() {
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
             variants={cardVariants}
-            className="group relative glass glass-hover rounded-2xl p-7 flex flex-col gap-4 overflow-hidden"
+            onClick={() => {
+              if (project.liveUrl) {
+                window.open(project.liveUrl, "_blank");
+              } else if (project.href !== "#") {
+                window.location.hash = project.href;
+              }
+            }}
+            className="group relative glass glass-hover rounded-2xl p-7 flex flex-col gap-4 overflow-hidden cursor-pointer"
           >
             {/* Subtle top gradient accent */}
             <div
@@ -152,7 +159,7 @@ export default function Projects() {
                 <span className="text-xs text-white/25 font-mono shrink-0">
                   {project.year}
                 </span>
-                {project.liveUrl && (
+                {project.liveUrl && project.title !== "AR3S IDE" && (
                   <motion.a
                     href={project.liveUrl}
                     target="_blank"
@@ -160,6 +167,7 @@ export default function Projects() {
                     className="text-white/40 hover:text-white transition-colors"
                     whileHover={{ scale: 1.2, x: 2, y: -2 }}
                     title="Live Link"
+                    onClick={(e) => e.stopPropagation()}
                   >
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <line x1="7" y1="17" x2="17" y2="7"></line>
@@ -179,7 +187,10 @@ export default function Projects() {
             <div className="flex flex-col gap-4 mt-auto relative z-10">
               {project.hasCertificate && (
                 <motion.button
-                  onClick={() => setShowCert(true)}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setShowCert(true);
+                  }}
                   className="w-full py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white transition-all duration-300"
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
@@ -199,16 +210,19 @@ export default function Projects() {
               </div>
             </div>
 
-            {/* Main Link Arrow (optional, kept from original design but placed inside) */}
-            <motion.a
-              href={project.href}
-              className="absolute bottom-6 right-6 w-8 h-8 rounded-full border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
-              whileHover={{ scale: 1.1 }}
-            >
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-white/60">
-                <path d="M1 11L11 1M11 1H3M11 1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </motion.a>
+            {/* Main Link Arrow */}
+            {project.title !== "AR3S IDE" && (
+              <motion.a
+                href={project.href}
+                className="absolute bottom-6 right-6 w-8 h-8 rounded-full border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
+                whileHover={{ scale: 1.1 }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-white/60">
+                  <path d="M1 11L11 1M11 1H3M11 1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </motion.a>
+            )}
           </motion.div>
         ))}
       </div>
