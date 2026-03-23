@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, Variants } from "framer-motion";
+import { useState } from "react";
+import { motion, Variants, AnimatePresence } from "framer-motion";
 
 interface Project {
   title: string;
@@ -10,6 +11,8 @@ interface Project {
   year: string;
   href: string;
   accent: string;
+  liveUrl?: string;
+  hasCertificate?: boolean;
 }
 
 const projects: Project[] = [
@@ -32,6 +35,7 @@ const projects: Project[] = [
     year: "2024",
     href: "#",
     accent: "from-cyan-400 to-blue-600",
+    liveUrl: "https://www.ar3s.me",
   },
   {
     title: "Ru — Sovereign AI",
@@ -52,6 +56,7 @@ const projects: Project[] = [
     year: "2023",
     href: "#",
     accent: "from-emerald-400 to-teal-600",
+    hasCertificate: true,
   },
   {
     title: "Cognitive Active Sonar",
@@ -89,6 +94,8 @@ const cardVariants: Variants = {
 };
 
 export default function Projects() {
+  const [showCert, setShowCert] = useState(false);
+
   return (
     <section id="projects" className="relative py-32 px-6 md:px-16 lg:px-24 bg-[#050508]">
       {/* Section header */}
@@ -112,15 +119,14 @@ export default function Projects() {
       {/* Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
         {projects.map((project, i) => (
-          <motion.a
+          <motion.div
             key={project.title}
-            href={project.href}
             custom={i}
             initial="hidden"
             whileInView="visible"
             viewport={{ once: true, margin: "-60px" }}
             variants={cardVariants}
-            className="group relative glass glass-hover rounded-2xl p-7 flex flex-col gap-4 cursor-pointer overflow-hidden"
+            className="group relative glass glass-hover rounded-2xl p-7 flex flex-col gap-4 overflow-hidden"
           >
             {/* Subtle top gradient accent */}
             <div
@@ -133,7 +139,7 @@ export default function Projects() {
             />
 
             {/* Header row */}
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-3 relative z-10">
               <div>
                 <p className="text-[10px] tracking-[0.35em] uppercase text-white/40 font-medium mb-1">
                   {project.category}
@@ -142,52 +148,106 @@ export default function Projects() {
                   {project.title}
                 </h3>
               </div>
-              <span className="text-xs text-white/25 font-mono mt-1 shrink-0">
-                {project.year}
-              </span>
+              <div className="flex flex-col items-end gap-2">
+                <span className="text-xs text-white/25 font-mono shrink-0">
+                  {project.year}
+                </span>
+                {project.liveUrl && (
+                  <motion.a
+                    href={project.liveUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-white/40 hover:text-white transition-colors"
+                    whileHover={{ scale: 1.2, x: 2, y: -2 }}
+                    title="Live Link"
+                  >
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="7" y1="17" x2="17" y2="7"></line>
+                      <polyline points="7 7 17 7 17 17"></polyline>
+                    </svg>
+                  </motion.a>
+                )}
+              </div>
             </div>
 
             {/* Description */}
-            <p className="text-sm text-white/50 leading-relaxed flex-1">
+            <p className="text-sm text-white/50 leading-relaxed flex-1 relative z-10">
               {project.description}
             </p>
 
-            {/* Tech tags */}
-            <div className="flex flex-wrap gap-2 mt-auto">
-              {project.tech.map((t) => (
-                <span
-                  key={t}
-                  className="text-[10px] font-mono tracking-wide text-white/40 bg-white/5 border border-white/8 px-2.5 py-1 rounded-full"
+            {/* Actions / Tech tags */}
+            <div className="flex flex-col gap-4 mt-auto relative z-10">
+              {project.hasCertificate && (
+                <motion.button
+                  onClick={() => setShowCert(true)}
+                  className="w-full py-2.5 rounded-xl text-xs font-semibold tracking-wider uppercase bg-white/5 border border-white/10 text-white/70 hover:bg-white/10 hover:text-white transition-all duration-300"
+                  whileHover={{ scale: 1.02 }}
+                  whileTap={{ scale: 0.98 }}
                 >
-                  {t}
-                </span>
-              ))}
+                  View Certificate
+                </motion.button>
+              )}
+              <div className="flex flex-wrap gap-2">
+                {project.tech.map((t) => (
+                  <span
+                    key={t}
+                    className="text-[10px] font-mono tracking-wide text-white/40 bg-white/5 border border-white/8 px-2.5 py-1 rounded-full"
+                  >
+                    {t}
+                  </span>
+                ))}
+              </div>
             </div>
 
-            {/* Arrow */}
-            <motion.div
+            {/* Main Link Arrow (optional, kept from original design but placed inside) */}
+            <motion.a
+              href={project.href}
               className="absolute bottom-6 right-6 w-8 h-8 rounded-full border border-white/10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300"
               whileHover={{ scale: 1.1 }}
             >
-              <svg
-                width="12"
-                height="12"
-                viewBox="0 0 12 12"
-                fill="none"
-                className="text-white/60"
-              >
-                <path
-                  d="M1 11L11 1M11 1H3M11 1V9"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" className="text-white/60">
+                <path d="M1 11L11 1M11 1H3M11 1V9" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </motion.div>
-          </motion.a>
+            </motion.a>
+          </motion.div>
         ))}
       </div>
+
+      {/* Lightbox Modal */}
+      <AnimatePresence>
+        {showCert && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setShowCert(false)}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 backdrop-blur-sm p-4 md:p-10 cursor-zoom-out sm:overflow-auto"
+          >
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="relative max-w-[90vw] max-h-[85vh] cursor-default"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                onClick={() => setShowCert(false)}
+                className="absolute -top-12 right-0 md:-right-12 md:top-0 w-10 h-10 flex items-center justify-center text-white/70 hover:text-white transition-colors"
+              >
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"></line>
+                  <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+              </button>
+              <img
+                src="/images/ncvt-certificate.jpg"
+                alt="NCVT Certificate"
+                className="w-full h-full object-contain rounded-lg shadow-2xl"
+              />
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }
